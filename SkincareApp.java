@@ -2,7 +2,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-// SkincareApp show  menu and connect all other classes
+// SkincareApp shows the menus and connects all the other classes
 public class SkincareApp {
 
     private ProductShelf shelf;
@@ -11,6 +11,16 @@ public class SkincareApp {
     private ConflictChecker checker;
     private FileManager fileManager;
     private Scanner scanner;
+
+    // ingredients the user can pick by number, so there are no spelling mistakes
+    private String[] ingredientList = {
+        "retinol", "glycolic acid", "lactic acid", "salicylic acid",
+        "benzoyl peroxide", "vitamin c", "niacinamide", "hyaluronic acid",
+        "ceramides", "glycerin", "zinc oxide", "squalane"
+    };
+
+    // skin types the user can pick by number
+    private String[] skinTypeList = {"Dry", "Oily", "Combination", "Sensitive", "All"};
 
     public SkincareApp() {
         shelf = new ProductShelf();
@@ -22,42 +32,37 @@ public class SkincareApp {
     }
 
     public void start() {
-        // Load saved data, or add sample products the first time.
+        printWelcome();
+
         if (fileManager.dataExists()) {
             fileManager.loadProducts(shelf);
             fileManager.loadRoutines(shelf, amRoutine, pmRoutine);
-            System.out.println("Loaded " + shelf.size() + " products from file.");
+            System.out.println("Welcome back! Loaded " + shelf.size() + " products from file.");
         } else {
-            addSampleData();
-            System.out.println("No saved data found, so sample products were added.");
+            System.out.println("It looks like this is your first time here.");
+            System.out.println("  1. Set up my own products (guided setup)");
+            System.out.println("  2. Load example products to try the app");
+            int choice = readNumber("Choose 1 or 2: ");
+            if (choice == 1) {
+                guidedSetup();
+            } else {
+                addSampleData();
+                System.out.println("Example products and routines were added.");
+            }
         }
 
         int choice = -1;
         while (choice != 0) {
-            printMenu();
+            printMainMenu();
             choice = readNumber("Choose an option: ");
             System.out.println();
 
             if (choice == 1) {
-                viewProducts();
+                productsMenu();
             } else if (choice == 2) {
-                viewProductDetails();
+                routinesMenu();
             } else if (choice == 3) {
-                addProduct();
-            } else if (choice == 4) {
-                removeProduct();
-            } else if (choice == 5) {
-                viewRoutines();
-            } else if (choice == 6) {
-                addToRoutine();
-            } else if (choice == 7) {
-                removeFromRoutine();
-            } else if (choice == 8) {
-                checkConflicts();
-            } else if (choice == 9) {
-                checkExpiry();
-            } else if (choice == 10) {
-                fileManager.saveAll(shelf, amRoutine, pmRoutine);
+                checkMySkincare();
             } else if (choice == 0) {
                 fileManager.saveAll(shelf, amRoutine, pmRoutine);
                 System.out.println("Goodbye! Look after your skin.");
@@ -67,30 +72,116 @@ public class SkincareApp {
         }
     }
 
-    private void printMenu() {
+    // welcome and guided setup
+
+    private void printWelcome() {
+        System.out.println("=========================================");
+        System.out.println("   WELCOME TO THE SKINCARE CHECKER");
+        System.out.println("=========================================");
+        System.out.println("This app helps you look after your skin:");
+        System.out.println(" - Save the products you own");
+        System.out.println(" - Build a morning (AM) and night (PM) routine");
+        System.out.println(" - Warn you about ingredients that clash");
+        System.out.println(" - Tell you when an open product has expired");
+        System.out.println();
+    }
+
+    private void guidedSetup() {
+        System.out.println();
+        System.out.println("---- GUIDED SETUP ----");
+        System.out.println("Let's add the products you own, one at a time.");
+
+        int answer = 1;
+        while (answer == 1) {
+            System.out.println();
+            addProduct();
+            answer = readNumber("Add another product? 1 = Yes, 2 = No: ");
+        }
+
+        System.out.println();
+        System.out.println("Now let's build your routines.");
+        ArrayList<Product> products = shelf.getProducts();
+        for (int i = 0; i < products.size(); i++) {
+            Product p = products.get(i);
+            System.out.println();
+            System.out.println("When do you use " + p.getName() + "? (best time: " + p.getBestTime() + ")");
+            int when = readNumber("1 = Morning (AM), 2 = Night (PM), 3 = Both, 4 = Not used: ");
+            if (when == 1 || when == 3) {
+                amRoutine.addProduct(p);
+            }
+            if (when == 2 || when == 3) {
+                pmRoutine.addProduct(p);
+            }
+        }
+
+        System.out.println();
+        System.out.println("Setup finished! Here are your routines and a first check:");
+        System.out.println();
+        viewRoutines();
+        System.out.println();
+        checkConflicts();
+    }
+
+    // main menu
+
+    private void printMainMenu() {
         System.out.println();
         System.out.println("=========================================");
         System.out.println("   SKINCARE ROUTINE & INGREDIENT CHECKER");
         System.out.println("=========================================");
-        System.out.println(" 1. View all products");
-        System.out.println(" 2. View product details");
-        System.out.println(" 3. Add a product");
-        System.out.println(" 4. Remove a product");
-        System.out.println(" 5. View AM and PM routines");
-        System.out.println(" 6. Add a product to a routine");
-        System.out.println(" 7. Remove a product from a routine");
-        System.out.println(" 8. Check routines for ingredient conflicts");
-        System.out.println(" 9. Check product expiry (PAO)");
-        System.out.println("10. Save data");
+        System.out.println(" 1. My products");
+        System.out.println(" 2. My routines");
+        System.out.println(" 3. Check my skincare");
         System.out.println(" 0. Save and exit");
         System.out.println("=========================================");
     }
 
-
-    private void viewProducts() {
+    private void productsMenu() {
         System.out.println("---- MY PRODUCTS ----");
-        shelf.printAll();
+        System.out.println(" 1. View all products");
+        System.out.println(" 2. View product details");
+        System.out.println(" 3. Add a product");
+        System.out.println(" 4. Remove a product");
+        System.out.println(" 0. Back");
+        int choice = readNumber("Choose an option: ");
+        System.out.println();
+
+        if (choice == 1) {
+            shelf.printAll();
+        } else if (choice == 2) {
+            viewProductDetails();
+        } else if (choice == 3) {
+            addProduct();
+        } else if (choice == 4) {
+            removeProduct();
+        }
     }
+
+    private void routinesMenu() {
+        System.out.println("---- MY ROUTINES ----");
+        System.out.println(" 1. View AM and PM routines");
+        System.out.println(" 2. Add a product to a routine");
+        System.out.println(" 3. Remove a product from a routine");
+        System.out.println(" 0. Back");
+        int choice = readNumber("Choose an option: ");
+        System.out.println();
+
+        if (choice == 1) {
+            viewRoutines();
+        } else if (choice == 2) {
+            addToRoutine();
+        } else if (choice == 3) {
+            removeFromRoutine();
+        }
+    }
+
+    private void checkMySkincare() {
+        checkConflicts();
+        System.out.println();
+        checkExpiry();
+    }
+
+    //product
 
     private void viewProductDetails() {
         Product p = chooseProduct();
@@ -113,7 +204,7 @@ public class SkincareApp {
     }
 
     private void addProduct() {
-        System.out.println("What type of product?");
+        System.out.println("What type of product is it?");
         System.out.println("  1. Cleanser");
         System.out.println("  2. Serum");
         System.out.println("  3. Moisturizer");
@@ -129,37 +220,78 @@ public class SkincareApp {
         System.out.print("Brand: ");
         String brand = scanner.nextLine();
 
-        System.out.print("Ingredients (separate with commas): ");
-        String ingredientText = scanner.nextLine();
-        ArrayList<String> ingredients = new ArrayList<String>();
-        String[] parts = ingredientText.split(",");
-        for (int i = 0; i < parts.length; i++) {
-            ingredients.add(parts[i].trim());
-        }
+        ArrayList<String> ingredients = chooseIngredients();
 
-        // Asking "how many months ago" is easier than typing a full date.
         int monthsAgo = readNumber("How many months ago did you open it? (0 = this month): ");
+        if (monthsAgo < 0) {
+            monthsAgo = 0;
+        }
         LocalDate opened = LocalDate.now().minusMonths(monthsAgo);
+
         int pao = readNumber("PAO in months (the number on the open-jar symbol, e.g. 12): ");
+        if (pao < 1) {
+            pao = 12;
+            System.out.println("Using 12 months.");
+        }
 
         Product product;
         if (type == 1) {
             product = new Cleanser(name, brand, ingredients, opened, pao);
         } else if (type == 2) {
-            System.out.print("Main active ingredient (e.g. Retinol): ");
-            String active = scanner.nextLine();
+            //  main active is the first ingredient the user picked
+            String active = "None";
+            if (ingredients.size() > 0) {
+                active = ingredients.get(0);
+            }
             product = new Serum(name, brand, ingredients, opened, pao, active);
         } else if (type == 3) {
-            System.out.print("Skin type (e.g. Dry, Oily, All): ");
-            String skinType = scanner.nextLine();
+            String skinType = chooseSkinType();
             product = new Moisturizer(name, brand, ingredients, opened, pao, skinType);
         } else {
-            int spf = readNumber("SPF number: ");
+            int spf = readNumber("SPF number (e.g. 30 or 50): ");
             product = new Sunscreen(name, brand, ingredients, opened, pao, spf);
         }
 
         shelf.addProduct(product);
         System.out.println("Added: " + product);
+    }
+
+    // let the user pick ingredients by number until they type 0
+    private ArrayList<String> chooseIngredients() {
+        ArrayList<String> chosen = new ArrayList<String>();
+        System.out.println("Pick the ingredients one at a time. Type 0 when you are done.");
+        for (int i = 0; i < ingredientList.length; i++) {
+            System.out.println("  " + (i + 1) + ". " + ingredientList[i]);
+        }
+
+        int number = -1;
+        while (number != 0) {
+            number = readNumber("Ingredient number (0 = done): ");
+            if (number >= 1 && number <= ingredientList.length) {
+                String ingredient = ingredientList[number - 1];
+                if (chosen.contains(ingredient)) {
+                    System.out.println("You already picked " + ingredient + ".");
+                } else {
+                    chosen.add(ingredient);
+                    System.out.println("Added " + ingredient + ".");
+                }
+            } else if (number != 0) {
+                System.out.println("Please pick a number from the list.");
+            }
+        }
+        return chosen;
+    }
+
+    private String chooseSkinType() {
+        System.out.println("Which skin type is it for?");
+        for (int i = 0; i < skinTypeList.length; i++) {
+            System.out.println("  " + (i + 1) + ". " + skinTypeList[i]);
+        }
+        int number = readNumber("Skin type: ");
+        if (number >= 1 && number <= skinTypeList.length) {
+            return skinTypeList[number - 1];
+        }
+        return "All";
     }
 
     private void removeProduct() {
@@ -173,6 +305,7 @@ public class SkincareApp {
         System.out.println("Removed " + p.getName() + " from your shelf and routines.");
     }
 
+    //Routine
     private void viewRoutines() {
         amRoutine.printRoutine();
         System.out.println();
@@ -190,6 +323,8 @@ public class SkincareApp {
         }
         if (routine.addProduct(p)) {
             System.out.println("Added " + p.getName() + " to your " + routine.getName() + " routine.");
+            System.out.println();
+            printWarnings(routine); // check straight away
         } else {
             System.out.println(p.getName() + " is already in your " + routine.getName() + " routine.");
         }
@@ -209,7 +344,11 @@ public class SkincareApp {
         Product p = routine.getSteps().get(step - 1);
         routine.removeProduct(p);
         System.out.println("Removed " + p.getName() + " from your " + routine.getName() + " routine.");
+        System.out.println();
+        printWarnings(routine); // check straight away
     }
+
+    //Checks
 
     private void checkConflicts() {
         printWarnings(amRoutine);
@@ -249,8 +388,9 @@ public class SkincareApp {
         }
     }
 
+    // small helper method
 
-    // show the products and returns the one the user pick or or null
+    // show the products and returns the one the user picks or null
     private Product chooseProduct() {
         shelf.printAll();
         int number = readNumber("Choose a product number: ");
@@ -261,7 +401,7 @@ public class SkincareApp {
         return p;
     }
 
-    // ask AM or PM and returns that routine, or null
+    // ask aM or PM and returns that routine or null
     private Routine chooseRoutine() {
         int choice = readNumber("Which routine? 1 = AM (morning), 2 = PM (night): ");
         if (choice == 1) {
@@ -274,17 +414,18 @@ public class SkincareApp {
         }
     }
 
-    // read  whole number. If the user types something else it return -1
+    // read whole number. If the user type something else it returns -1
     private int readNumber(String message) {
         System.out.print(message);
         String input = scanner.nextLine();
         try {
             return Integer.parseInt(input.trim());
         } catch (NumberFormatException e) {
-            return -1; // -1 is never a valid choice, so the menu will say "try again"
+            return -1; // -1 is never  valid choice so the menu will say "try again"
         }
     }
 
+    // example products 
 
     private void addSampleData() {
         LocalDate today = LocalDate.now();
@@ -333,12 +474,12 @@ public class SkincareApp {
         shelf.addProduct(cream);
         shelf.addProduct(sunscreen);
 
-        // AM routine has an expired serum and no sunscreen.
+        // AM routine has an expired serum and no sunscreen
         amRoutine.addProduct(cleanser);
         amRoutine.addProduct(vitaminC);
         amRoutine.addProduct(cream);
 
-        // PM routine mixes retinol with an AHA on the same night.
+        // PM routine mixes retinol with an AHA on the same night
         pmRoutine.addProduct(cleanser);
         pmRoutine.addProduct(retinol);
         pmRoutine.addProduct(aha);

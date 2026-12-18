@@ -50,7 +50,7 @@ public class ConflictChecker {
                 Product b = steps.get(j);
                 for (IngredientConflict rule : rules) {
                     if (rule.appliesTo(a, b)) {
-                        warnings.add("CONFLICT: " + a.getName() + " + " + b.getName()
+                        warnings.add("🚫CONFLICT: " + a.getName() + " + " + b.getName()
                                 + " (" + rule.getFirstIngredient() + " / "
                                 + rule.getSecondIngredient() + ") - " + rule.getReason()
                                 + " [Source: " + rule.getSource() + "]");
@@ -63,7 +63,7 @@ public class ConflictChecker {
         boolean hasSunscreen = false;
         for (Product p : steps) {
             if (p.isExpired()) {
-                warnings.add("EXPIRED: " + p.getName() + " expired on " + p.getExpiryDate()
+                warnings.add("❌ EXPIRED: " + p.getName() + " expired on " + p.getExpiryDate()
                         + ". Replace it. [Source: Regulation (EC) No 1223/2009]");
             }
             if (routine.getName().equals("AM") && p.getBestTime().equals("PM")) {

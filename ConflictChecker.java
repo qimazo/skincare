@@ -38,7 +38,7 @@ public class ConflictChecker {
         return rules;
     }
 
-    // returns a list of warning message for one routine. Empty list = no problems. */
+    // returns a list of warning message for one routine. Empty list = no problems
     public ArrayList<String> checkRoutine(Routine routine) {
         ArrayList<String> warnings = new ArrayList<String>();
         ArrayList<Product> steps = routine.getSteps();

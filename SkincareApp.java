@@ -37,7 +37,7 @@ public class SkincareApp {
         if (fileManager.dataExists()) {
             fileManager.loadProducts(shelf);
             fileManager.loadRoutines(shelf, amRoutine, pmRoutine);
-            System.out.println("Welcome back! Loaded " + shelf.size() + " products from file.");
+            System.out.println("👋Welcome back! Loaded " + shelf.size() + " products from file.");
         } else {
             System.out.println("It looks like this is your first time here.");
             System.out.println("  1. Set up my own products (guided setup)");
@@ -47,7 +47,7 @@ public class SkincareApp {
                 guidedSetup();
             } else {
                 addSampleData();
-                System.out.println("Example products and routines were added.");
+                System.out.println("Example products and routines were added.✅");
             }
         }
 
@@ -65,7 +65,7 @@ public class SkincareApp {
                 checkMySkincare();
             } else if (choice == 0) {
                 fileManager.saveAll(shelf, amRoutine, pmRoutine);
-                System.out.println("Goodbye! Look after your skin.");
+                System.out.println("Goodbye! Look after your skin.👋💗");
             } else {
                 System.out.println("That is not a menu option. Please try again.");
             }
@@ -81,7 +81,7 @@ public class SkincareApp {
         System.out.println("This app helps you look after your skin:");
         System.out.println(" - Save the products you own");
         System.out.println(" - Build a morning (AM) and night (PM) routine");
-        System.out.println(" - Warn you about ingredients that clash");
+        System.out.println(" - Warn you about ingredients that clash⚠️");
         System.out.println(" - Tell you when an open product has expired");
         System.out.println();
     }

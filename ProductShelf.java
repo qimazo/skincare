@@ -29,7 +29,7 @@ public class ProductShelf {
         return products.isEmpty();
     }
 
-    // get a product by its list number (starting from 1). Returns null if the number is wrong. */
+    // get a product by its list number (starting from 1). Returns null if the number is wrong. 
     public Product getByNumber(int number) {
         if (number < 1 || number > products.size()) {
             return null;

@@ -124,6 +124,7 @@ public class SkincareApp {
         viewRoutines();
         System.out.println();
         checkConflicts();
+        pressEnterToContinue();
     }
 
     // main menu

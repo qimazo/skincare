@@ -21,6 +21,6 @@ public class Cleanser extends Product {
 
     @Override
     public String getUsageTip() {
-        return "Massage onto damp skin for 30-60 seconds, then rinse.";
+        return "Massage onto damp skin for 30 60 seconds, then rinse.💗";
     }
 }

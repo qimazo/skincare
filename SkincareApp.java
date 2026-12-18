@@ -66,8 +66,12 @@ public class SkincareApp {
             } else if (choice == 0) {
                 fileManager.saveAll(shelf, amRoutine, pmRoutine);
                 System.out.println("Goodbye! Look after your skin.👋💗");
-            } else {
+                        } else {
                 System.out.println("That is not a menu option. Please try again.");
+            }
+
+            if (choice != 0) {
+                pressEnterToContinue();
             }
         }
     }
@@ -412,6 +416,12 @@ public class SkincareApp {
             System.out.println("Please choose 1 or 2.");
             return null;
         }
+    }
+    // waits until the user presses Enter, so they can read the answer first
+    private void pressEnterToContinue() {
+        System.out.println();
+        System.out.print("Press Enter to go back to the main menu...");
+        scanner.nextLine();
     }
 
     // read whole number. If the user type something else it returns -1
